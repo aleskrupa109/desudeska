@@ -64,6 +64,49 @@ def iso(d):
 
 CSS_DOPLNEK = """
 /* --- Doplňky statické verze; základ je převzat z eDeska.css beze změny --- */
+.uradni-hlavicka {
+    background: __BARVA__;
+    margin: 0 0 18px;
+    padding: 14px 20px;
+}
+.uradni-hlavicka__odkaz {
+    display: block;
+    text-decoration: none;
+    color: #FFFFFF;
+    max-width: 1200px;
+}
+.uradni-hlavicka__znak {
+    height: 52px;
+    width: 52px;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 16px;
+}
+.uradni-hlavicka__texty {
+    display: inline-block;
+    vertical-align: middle;
+}
+.uradni-hlavicka__nazev {
+    display: block;
+    font-size: 17px;
+    font-weight: bold;
+    line-height: 1.25;
+    color: #FFFFFF;
+}
+.uradni-hlavicka__podnazev {
+    display: block;
+    font-size: 13px;
+    font-weight: normal;
+    color: #E4ECF5;
+}
+.uradni-hlavicka__odkaz:hover .uradni-hlavicka__nazev { text-decoration: underline; }
+.uradni-hlavicka__odkaz:focus { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+@media (max-width: 600px) {
+    .uradni-hlavicka { padding: 10px 14px; }
+    .uradni-hlavicka__znak { height: 40px; width: 40px; margin-right: 12px; }
+    .uradni-hlavicka__nazev { font-size: 15px; }
+}
+
 .static-notice {
     background: #FEF3CD;
     border: 1px solid #FFC107;
@@ -86,15 +129,20 @@ caption.sr-only {
 }
 """
 
+# --- konfigurace hlavičky (uprav podle vizuálu webu DESÚ) ---
+HLAVICKA_NAZEV   = "Dopravní a energetický stavební úřad"
+HLAVICKA_PODNAZEV = "Úřední deska"
+HLAVICKA_BARVA   = "#2362A2"
+HLAVICKA_ZNAK    = "znak.svg"   # soubor v kořeni webu; když chybí, zobrazí se jen text
+HLAVICKA_ODKAZ   = "https://www.desu.gov.cz/"
+
+
 def hlavicka(titul, aktivni, hloubka=0):
     p = "../" * hloubka
-    zal = [("index.html", "Aktuální"), ("kdatumu.html", "Ke dni"), ("hledej.html", "Hledat")]
-    bunky = ""
-    for href, popis in zal:
-        if popis == aktivni:
-            bunky += f'        <td class="navigation"><strong>{popis}</strong></td>\n'
-        else:
-            bunky += f'        <td class="navigation"><a class="navigation" href="{p}{href}">{popis}</a></td>\n'
+    if aktivni == "Aktuální":
+        bunky = '        <td class="navigation" style="width:100%"><strong>Aktuální</strong></td>\n'
+    else:
+        bunky = f'        <td class="navigation" style="width:100%"><a class="navigation" href="{p}index.html">Aktuální</a></td>\n'
     return f"""<!DOCTYPE html>
 <html lang="cs-CZ">
 <head>
@@ -104,6 +152,15 @@ def hlavicka(titul, aktivni, hloubka=0):
 <link rel="stylesheet" type="text/css" href="{p}css/eDeska.css">
 </head>
 <body>
+<header class="uradni-hlavicka">
+  <a class="uradni-hlavicka__odkaz" href="{HLAVICKA_ODKAZ}">
+    <img class="uradni-hlavicka__znak" src="{p}{HLAVICKA_ZNAK}" alt="Státní znak České republiky">
+    <span class="uradni-hlavicka__texty">
+      <span class="uradni-hlavicka__nazev">{HLAVICKA_NAZEV}</span>
+      <span class="uradni-hlavicka__podnazev">{HLAVICKA_PODNAZEV}</span>
+    </span>
+  </a>
+</header>
 <h1 class="common">{titul}</h1>
 <table class="navigation">
     <tr>
@@ -122,7 +179,7 @@ def notice(text):
 
 # ---------------------------------------------------------------- generování
 
-def gen(vstup, vystup, poznamka):
+def gen(vstup, vystup, poznamka, domena=None):
     stav_k, zaznamy = parse(vstup)
     if os.path.isdir(vystup):
         shutil.rmtree(vystup)
@@ -145,7 +202,7 @@ def gen(vstup, vystup, poznamka):
     # CSS
     css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "eDeska.css"), encoding="utf-8").read()
     with open(os.path.join(vystup, "css", "eDeska.css"), "w", encoding="utf-8") as f:
-        f.write(css + "\n" + CSS_DOPLNEK)
+        f.write(css + "\n" + CSS_DOPLNEK.replace("__BARVA__", HLAVICKA_BARVA))
 
     # ---- společný skript pro výpis
     vypis_js = """
@@ -237,83 +294,6 @@ def gen(vstup, vystup, poznamka):
 """)
         f.write(PATICKA)
 
-    # ---- kdatumu.html (Ke dni)
-    with open(os.path.join(vystup, "kdatumu.html"), "w", encoding="utf-8") as f:
-        f.write(hlavicka("Úřední deska - Ke dni", "Ke dni"))
-        if poznamka:
-            f.write(notice(poznamka))
-        f.write("""
-<table id="edeska-search-form" class="search">
-  <tr>
-    <td class="search search-label"><label for="datum">Stav ke dni:</label></td>
-    <td class="search search-input"><input type="date" id="datum"></td>
-    <td class="search"><button class="search_button" type="button" id="zobraz">Zobrazit</button></td>
-  </tr>
-</table>
-<br>
-""")
-        f.write(TABULKA)
-        f.write(vypis_js)
-        f.write("""
-<script>
-  var vst = document.getElementById("datum");
-  vst.value = dnesIso();
-  function prekresli() {
-    vykresli(aktualniKDatu(vst.value));
-    document.getElementById("stav").textContent = "Stav k " +
-      vst.value.split("-").reverse().join(".");
-  }
-  document.getElementById("zobraz").addEventListener("click", prekresli);
-  vst.addEventListener("change", prekresli);
-  prekresli();
-</script>
-""")
-        f.write(PATICKA)
-
-    # ---- hledej.html
-    with open(os.path.join(vystup, "hledej.html"), "w", encoding="utf-8") as f:
-        f.write(hlavicka("Úřední deska - Hledat", "Hledat"))
-        if poznamka:
-            f.write(notice(poznamka))
-        kategorie = sorted({z["kategorie"] for z in zaznamy if z["kategorie"]})
-        opts = "".join(f'<option value="{html.escape(k)}">{html.escape(k)}</option>' for k in kategorie)
-        f.write(f"""
-<table id="edeska-search-form" class="search">
-  <tr>
-    <td class="search search-label"><label for="kategorie">Kategorie:</label></td>
-    <td class="search search-input">
-      <select id="kategorie"><option value="">Vše</option>{opts}</select>
-    </td>
-    <td class="search search-label"><label for="text">Název / číslo jednací:</label></td>
-    <td class="search search-input"><input type="text" id="text" size="30"></td>
-    <td class="search"><button class="search_button" type="button" id="hledej">Hledat</button></td>
-  </tr>
-</table>
-<br>
-""")
-        f.write(TABULKA)
-        f.write(vypis_js)
-        f.write("""
-<script>
-  function hledej() {
-    var k = document.getElementById("kategorie").value;
-    var t = document.getElementById("text").value.toLowerCase().trim();
-    var v = aktualniKDatu().filter(function (z) {
-      if (k && z.kategorie !== k) return false;
-      if (t && (z.nazev + " " + z.znacka).toLowerCase().indexOf(t) === -1) return false;
-      return true;
-    });
-    vykresli(v);
-  }
-  document.getElementById("hledej").addEventListener("click", hledej);
-  document.getElementById("text").addEventListener("keyup", function (e) {
-    if (e.key === "Enter") hledej();
-  });
-  hledej();
-</script>
-""")
-        f.write(PATICKA)
-
     # ---- detaily
     for z in zaznamy:
         with open(os.path.join(vystup, "detail", z["id"] + ".html"), "w", encoding="utf-8") as f:
@@ -372,6 +352,18 @@ def gen(vstup, vystup, poznamka):
 """)
             f.write(PATICKA)
 
+    # ---- znak do kořene webu
+    znak_zdroj = os.path.join(os.path.dirname(os.path.abspath(__file__)), HLAVICKA_ZNAK)
+    if os.path.isfile(znak_zdroj):
+        shutil.copy(znak_zdroj, os.path.join(vystup, HLAVICKA_ZNAK))
+    else:
+        print(f"VAROVÁNÍ: {HLAVICKA_ZNAK} nenalezen vedle generátoru – hlavička bude bez znaku.")
+
+    # ---- CNAME pro vlastní doménu na GitHub Pages
+    if domena:
+        with open(os.path.join(vystup, "CNAME"), "w", encoding="utf-8") as f:
+            f.write(domena.strip() + "\n")
+
     # ---- manifest příloh ke stažení
     with open(os.path.join(vystup, "prilohy", "STAHNOUT.csv"), "w", encoding="utf-8") as f:
         f.write("idPriloha;zdrojova_adresa;ulozit_jako;ocekavana_velikost;cislo_jednaci\n")
@@ -382,16 +374,42 @@ def gen(vstup, vystup, poznamka):
 
     # ---- kontrolní přehled
     pocet_pr = sum(len(z["prilohy"]) for z in zaznamy)
+    if len(set(z["id"] for z in zaznamy)) != len(zaznamy):
+        print("VAROVÁNÍ: ve výpisu jsou duplicitní ID záznamů!")
     print(f"Snapshot k datu:   {stav_k}")
     print(f"Záznamů:           {len(zaznamy)}")
     print(f"Příloh ke stažení: {pocet_pr}")
     print(f"Výstup:            {vystup}")
+    if domena:
+        print(f"CNAME:             {domena}")
     return zaznamy
 
 
+def kontrola_rss(rss_path, zaznamy):
+    """Nezávislá kontrola snapshotu proti RSS feedu.
+    POZOR: RSS je oříznutý na 25 nejnovějších položek, proto se kontroluje
+    jen to, že každá položka z RSS je i ve snapshotu (ne naopak)."""
+    s = open(rss_path, encoding="utf-8").read()
+    rss_ids = set(re.findall(r"<guid>(\d+)</guid>", s))
+    nase = {z["id"] for z in zaznamy}
+    chybi = rss_ids - nase
+    print("\n--- Kontrola proti RSS ---")
+    print(f"Položek v RSS: {len(rss_ids)} (feed je oříznutý, to je v pořádku)")
+    if chybi:
+        print(f"CHYBA: ve snapshotu chybí záznamy z RSS: {sorted(chybi)}")
+        return False
+    print("OK: všechny položky z RSS jsou ve snapshotu.")
+    return True
+
+
 if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
     vstup = sys.argv[1]
     vystup = sys.argv[2]
     pozn = ("Z důvodu odstávky informačních systémů je úřední deska dočasně "
             "provozována ve zjednodušené podobě. Obsah odpovídá stavu k okamžiku odstávky.")
-    gen(vstup, vystup, pozn)
+    domena = sys.argv[4] if len(sys.argv) > 4 else None
+    zaznamy = gen(vstup, vystup, pozn, domena)
+    if len(sys.argv) > 3:
+        kontrola_rss(sys.argv[3], zaznamy)
