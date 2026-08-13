@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="cs-CZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Úřední deska - Aktuální</title>
+<link rel="stylesheet" type="text/css" href="css/eDeska.css">
+</head>
+<body>
+<h1 class="common">Úřední deska - Aktuální</h1>
+<table class="navigation">
+    <tr>
+        <td class="navigation"><strong>Aktuální</strong></td>
+        <td class="navigation"><a class="navigation" href="kdatumu.html">Ke dni</a></td>
+        <td class="navigation"><a class="navigation" href="hledej.html">Hledat</a></td>
+    </tr>
+</table>
+<br>
+<div class="static-notice" role="status">Z důvodu odstávky informačních systémů je úřední deska dočasně provozována ve zjednodušené podobě. Obsah odpovídá stavu k okamžiku odstávky.</div>
+
+<table width="100%" class="edeska-strankovani">
+  <tr><td><span id="pocet"></span></td><td align="right" id="stav"></td></tr>
+</table>
+<table class="content edeska-vypis-vyveseni">
+  <caption class="sr-only">Seznam dokumentů vyvěšených na úřední desce</caption>
+  <thead>
+    <tr>
+      <th class="content edeska-sloupec-kategorie" scope="col">Kategorie</th>
+      <th class="content edeska-sloupec-nazev" scope="col">Název</th>
+      <th class="content edeska-sloupec-znacka" scope="col">Číslo jednací</th>
+      <th class="content edeska-sloupec-zverejnit" scope="col">Zveřejnit od data</th>
+      <th class="content edeska-sloupec-zverejnit" scope="col">Zveřejnit do data</th>
+      <th class="content edeska-sloupec-dokument" scope="col">Dokument</th>
+    </tr>
+  </thead>
+  <tbody id="vypis"></tbody>
+</table>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  function dnesIso(d) {
+    var x = d || new Date();
+    return x.getFullYear() + "-" +
+      String(x.getMonth() + 1).padStart(2, "0") + "-" +
+      String(x.getDate()).padStart(2, "0");
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function radek(z) {
+    var pr = z.prilohy.map(function (p) {
+      return '<a class="download" href="prilohy/' + p.id + '-' + esc(p.nazev) + '">' +
+             esc(p.nazev) + '</a> (' + esc(p.velikost) + ')';
+    }).join("<br>");
+    return '<tr>' +
+      '<td class="content edeska-sloupec-kategorie">' + esc(z.kategorie) + '</td>' +
+      '<td class="content edeska-sloupec-nazev"><a class="detail" href="detail/' + z.id + '.html">' + esc(z.nazev) + '</a></td>' +
+      '<td class="content edeska-sloupec-znacka">' + esc(z.znacka) + '</td>' +
+      '<td class="content edeska-sloupec-zverejnit">' + esc(z.od) + '</td>' +
+      '<td class="content edeska-sloupec-zverejnit">' + esc(z.do) + '</td>' +
+      '<td class="content edeska-sloupec-dokument">' + pr + '</td>' +
+      '</tr>';
+  }
+  window.vykresli = function (seznam, kIso) {
+    var t = document.getElementById("vypis");
+    var pocet = document.getElementById("pocet");
+    seznam = seznam.slice().sort(function (a, b) {
+      return b.odIso.localeCompare(a.odIso) || a.znacka.localeCompare(b.znacka);
+    });
+    if (!seznam.length) {
+      t.innerHTML = '<tr><td class="content" colspan="6">Žádné vyvěšené dokumenty.</td></tr>';
+    } else {
+      t.innerHTML = seznam.map(radek).join("");
+    }
+    if (pocet) pocet.textContent = "1 - " + seznam.length + " z " + seznam.length;
+  };
+  window.aktualniKDatu = function (kIso) {
+    kIso = kIso || dnesIso();
+    return window.EDESKA.filter(function (z) {
+      return (!z.odIso || z.odIso <= kIso) && (!z.doIso || z.doIso >= kIso);
+    });
+  };
+  window.dnesIso = dnesIso;
+})();
+</script>
+
+<script>
+  vykresli(aktualniKDatu());
+  document.getElementById("stav").textContent = "Stav k " +
+    new Date().toLocaleDateString("cs-CZ");
+</script>
+
+</body>
+</html>
