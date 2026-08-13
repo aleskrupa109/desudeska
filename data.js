@@ -1,5 +1,73 @@
 window.EDESKA = [
  {
+  "id": "11452",
+  "kategorie": "Správní řízení",
+  "nazev": "oznámení o zahájení stavebního řízení: produktovod Loukov – Sedlnice",
+  "znacka": "DESU/211/024246/26",
+  "od": "13.08.2026",
+  "do": "28.08.2026",
+  "odIso": "2026-08-13",
+  "doIso": "2026-08-28",
+  "prilohy": [
+   {
+    "id": "11982",
+    "nazev": "26-022831.pdf",
+    "velikost": "847,2 kB"
+   }
+  ]
+ },
+ {
+  "id": "11453",
+  "kategorie": "Správní řízení",
+  "nazev": "rozhodnutí - povolení změny stavby před jejím dokončením: „FVE Sever alfa-BESS\"",
+  "znacka": "DESU/210/024568/26",
+  "od": "13.08.2026",
+  "do": "28.08.2026",
+  "odIso": "2026-08-13",
+  "doIso": "2026-08-28",
+  "prilohy": [
+   {
+    "id": "11983",
+    "nazev": "26-019165.pdf",
+    "velikost": "261,4 kB"
+   }
+  ]
+ },
+ {
+  "id": "11454",
+  "kategorie": "Správní řízení",
+  "nazev": "rozhodnutí - povolení změny stavby před jejím dokončením: \"FVE Sever beta_BESS\"",
+  "znacka": "DESU/210/024548/26",
+  "od": "13.08.2026",
+  "do": "28.08.2026",
+  "odIso": "2026-08-13",
+  "doIso": "2026-08-28",
+  "prilohy": [
+   {
+    "id": "11984",
+    "nazev": "26-020619.pdf",
+    "velikost": "260,5 kB"
+   }
+  ]
+ },
+ {
+  "id": "11455",
+  "kategorie": "Správní řízení",
+  "nazev": "rozhodnutí - povolení stavby: Žádost o PZ „Odvedení srážkových vod do Lipňanského potoka“",
+  "znacka": "DESU/212/020092/26",
+  "od": "13.08.2026",
+  "do": "28.08.2026",
+  "odIso": "2026-08-13",
+  "doIso": "2026-08-28",
+  "prilohy": [
+   {
+    "id": "11985",
+    "nazev": "26-011723.pdf",
+    "velikost": "556,7 kB"
+   }
+  ]
+ },
+ {
   "id": "11449",
   "kategorie": "Správní řízení",
   "nazev": "výzva - vyjádření k odvolání; zaslání odvolání: \"Modernizace trať.úseku Brno-Židenice (mimo) -odb.Br",

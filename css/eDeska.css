@@ -195,3 +195,69 @@ caption.sr-only {
     position: absolute; width: 1px; height: 1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
+
+
+/* --- Doplňky statické verze; základ je převzat z eDeska.css beze změny --- */
+.uradni-hlavicka {
+    background: #2362A2;
+    margin: 0 0 18px;
+    padding: 14px 20px;
+}
+.uradni-hlavicka__odkaz {
+    display: block;
+    text-decoration: none;
+    color: #FFFFFF;
+    max-width: 1200px;
+}
+.uradni-hlavicka__znak {
+    height: 52px;
+    width: 52px;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 16px;
+}
+.uradni-hlavicka__texty {
+    display: inline-block;
+    vertical-align: middle;
+}
+.uradni-hlavicka__nazev {
+    display: block;
+    font-size: 17px;
+    font-weight: bold;
+    line-height: 1.25;
+    color: #FFFFFF;
+}
+.uradni-hlavicka__podnazev {
+    display: block;
+    font-size: 13px;
+    font-weight: normal;
+    color: #E4ECF5;
+}
+.uradni-hlavicka__odkaz:hover .uradni-hlavicka__nazev { text-decoration: underline; }
+.uradni-hlavicka__odkaz:focus { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+@media (max-width: 600px) {
+    .uradni-hlavicka { padding: 10px 14px; }
+    .uradni-hlavicka__znak { height: 40px; width: 40px; margin-right: 12px; }
+    .uradni-hlavicka__nazev { font-size: 15px; }
+}
+
+.static-notice {
+    background: #FEF3CD;
+    border: 1px solid #FFC107;
+    color: #856404;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-size: 8pt;
+}
+table.content th.content, table.content td.content { text-align: left; }
+table.content th.content { padding-left: 10px; }
+.edeska-sloupec-zverejnit { white-space: nowrap; }
+a.detail:focus, a.download:focus, a.navigation:focus {
+    outline: 2px solid #324782;
+    outline-offset: 1px;
+}
+.edeska-strankovani { font-size: 8pt; color: #324782; }
+caption.sr-only {
+    position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
